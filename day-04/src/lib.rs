@@ -8,6 +8,8 @@
 //! cargo test -p day-04
 //! ```
 
+use std::cmp::Reverse;
+use std::hash::DefaultHasher;
 /// The kinds of gift the Workshop makes. The same three as Day 2.
 #[derive(Debug, Clone, PartialEq)]
 pub enum GiftKind {
@@ -63,7 +65,7 @@ impl Present {
 
     /// How heavy this present is, in kilograms: the weight of its gift.
     pub fn weight(&self) -> u32 {
-        todo!("weigh {self:?}")
+        self.gift.weight_kg
     }
 }
 
@@ -153,18 +155,34 @@ const PILE: [(&str, &str, GiftKind, u32); 45] = [
 
 /// The total weight of every present on the sleigh, in kilograms.
 pub fn total_weight(sleigh: &Sleigh) -> u32 {
-    todo!("weigh {}'s sleigh", sleigh.reindeer)
+    let mut present_sum = 0;
+    for present in &sleigh.presents {
+        present_sum += present.weight()
+    }
+    present_sum
+    //todo!("weigh {}'s sleigh", sleigh.reindeer)
 }
 
 /// The name of every child with a present on the sleigh, in the order
 /// they were loaded.
 pub fn names(sleigh: &Sleigh) -> Vec<String> {
-    todo!("list the names on {}'s sleigh", sleigh.reindeer)
+    let mut present_names = Vec::new();
+    for present in &sleigh.presents {
+        present_names.push(present.child.name.clone());
+    }
+    present_names
 }
 
 /// How many of these presents are books?
 pub fn count_books(presents: &[Present]) -> usize {
-    todo!("count the books in {} presents", presents.len())
+    let mut book_sum = 0;
+    for present in presents {
+        match present.gift.kind {
+            GiftKind::Book => book_sum += 1,
+            _ => (),
+        }
+    }
+    book_sum as usize
 }
 
 /// Is there room on the sleigh for this present?
@@ -172,22 +190,35 @@ pub fn count_books(presents: &[Present]) -> usize {
 /// It fits if the sleigh's total weight plus the present's weight is no
 /// more than `max_kg`. Exactly `max_kg` is fine.
 pub fn fits(sleigh: &Sleigh, present: &Present) -> bool {
-    todo!("does {present:?} fit on {}'s sleigh?", sleigh.reindeer)
+    let maximum = sleigh.max_kg;
+    if total_weight(sleigh) + present.weight() > maximum {
+        false
+    } else {
+        true
+    }
 }
 
 /// Sort the presents so the heaviest come first.
 ///
 /// Presents that weigh the same should stay in the order they were in.
-pub fn heaviest_first(presents: Vec<Present>) -> Vec<Present> {
-    todo!("sort {} presents", presents.len())
+pub fn heaviest_first(mut presents: Vec<Present>) -> Vec<Present> {
+    println!("presents in {:?}", &presents);
+    presents.sort_by_key(|x| Reverse(x.weight()));
+    println!("presents out {:?}", &presents);
+    presents
 }
 
 /// Load the sleigh, heaviest first, and return the presents that didn't
 /// fit, in the order you tried them.
 pub fn load_heaviest_first(sleigh: &mut Sleigh, presents: Vec<Present>) -> Vec<Present> {
-    todo!(
-        "load {} presents onto {}'s sleigh",
-        presents.len(),
-        sleigh.reindeer
-    )
+    let sorted_presents = heaviest_first(presents);
+    let mut not_fitting = Vec::new();
+    for present in sorted_presents {
+        if fits(sleigh, &present) {
+            sleigh.presents.push(present);
+        } else {
+            not_fitting.push(present);
+        }
+    }
+    not_fitting
 }
